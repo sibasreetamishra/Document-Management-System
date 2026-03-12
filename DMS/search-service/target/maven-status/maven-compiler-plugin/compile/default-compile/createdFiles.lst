@@ -1,0 +1,4 @@
+com\dms\search\controller\SearchController.class
+com\dms\search\entity\DocumentIndex.class
+com\dms\search\repository\SearchRepository.class
+com\dms\search\SearchApplication.class

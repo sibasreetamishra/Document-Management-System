@@ -1,0 +1,7 @@
+com\dms\storage\service\LocalStorageService.class
+com\dms\storage\controller\FileController.class
+com\dms\storage\util\ChecksumUtil.class
+com\dms\storage\service\MinioStorageService.class
+com\dms\storage\service\StorageService.class
+com\dms\storage\service\S3StorageService.class
+com\dms\storage\StorageApplication.class

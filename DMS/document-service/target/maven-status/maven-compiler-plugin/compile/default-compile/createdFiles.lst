@@ -1,0 +1,6 @@
+com\dms\document\repository\DocumentRepository.class
+com\dms\document\controller\DocumentController.class
+com\dms\document\service\DocumentService.class
+com\dms\document\entity\DocumentVersion.class
+com\dms\document\DocumentApplication.class
+com\dms\document\entity\Document.class

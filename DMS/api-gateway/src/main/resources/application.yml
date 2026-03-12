@@ -1,0 +1,15 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: auth
+          uri: ${AUTH_SERVICE_URL:http://auth-service:8081}
+          predicates:
+            - Path=/auth/**
+        - id: document
+          uri: ${DOCUMENT_SERVICE_URL:http://document-service:8082}
+          predicates:
+            - Path=/documents/**
