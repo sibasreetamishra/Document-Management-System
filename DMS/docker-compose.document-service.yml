@@ -1,0 +1,39 @@
+services:
+  document-db:
+    image: postgres:16
+    container_name: document-db
+    environment:
+      POSTGRES_DB: document_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - document_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d document_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  document-service:
+    build:
+      context: ./document-service
+      dockerfile: Dockerfile
+    container_name: document-service
+    environment:
+      SERVER_PORT: 8082
+      DOCUMENT_DB_URL: jdbc:postgresql://document-db:5432/document_db
+      DOCUMENT_DB_USERNAME: postgres
+      DOCUMENT_DB_PASSWORD: postgres
+      DOCUMENT_JPA_DDL_AUTO: update
+      DOCUMENT_JPA_SHOW_SQL: "false"
+      STORAGE_SERVICE_BASE_URL: http://host.docker.internal:8085
+    ports:
+      - "8082:8082"
+    depends_on:
+      document-db:
+        condition: service_healthy
+
+volumes:
+  document_db_data:

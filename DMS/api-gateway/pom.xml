@@ -1,0 +1,21 @@
+
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+<modelVersion>4.0.0</modelVersion>
+
+<parent>
+<groupId>org.springframework.boot</groupId>
+<artifactId>spring-boot-starter-parent</artifactId>
+<version>3.2.2</version>
+</parent>
+
+<groupId>com.dms</groupId>
+<artifactId>api-gateway</artifactId>
+
+<dependencies>
+<dependency>
+<groupId>org.springframework.cloud</groupId>
+<artifactId>spring-cloud-starter-gateway</artifactId>
+<version>4.1.0</version>
+</dependency>
+</dependencies>
+</project>

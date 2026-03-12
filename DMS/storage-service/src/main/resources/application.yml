@@ -1,0 +1,10 @@
+server:
+  port: ${SERVER_PORT:8085}
+
+storage:
+  local:
+    path: ${STORAGE_LOCAL_PATH:uploads}
+  security:
+    secret: ${STORAGE_ENCRYPTION_SECRET:local-dev-only-secret-change-me}
+  archive:
+    max-size-bytes: ${STORAGE_ARCHIVE_MAX_SIZE_BYTES:104857600}

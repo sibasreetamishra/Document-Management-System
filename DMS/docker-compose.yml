@@ -1,0 +1,177 @@
+services:
+  auth-db:
+    image: postgres:16
+    container_name: auth-db
+    environment:
+      POSTGRES_DB: auth_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "15434:5432"
+    volumes:
+      - auth_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d auth_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  document-db:
+    image: postgres:16
+    container_name: document-db
+    environment:
+      POSTGRES_DB: document_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "15433:5432"
+    volumes:
+      - document_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d document_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.13.4
+    container_name: elasticsearch
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports:
+      - "19200:9200"
+    volumes:
+      - elastic_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200 >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+
+  storage-service:
+    build:
+      context: ./storage-service
+      dockerfile: Dockerfile
+    container_name: storage-service
+    environment:
+      SERVER_PORT: 8085
+      SPRING_PROFILES_ACTIVE: local
+      STORAGE_LOCAL_PATH: /documents
+      STORAGE_ENCRYPTION_SECRET: dms-local-encryption-secret
+    ports:
+      - "18085:8085"
+    volumes:
+      - C:/My_Drive/Document:/documents
+
+  auth-service:
+    build:
+      context: ./auth-service
+      dockerfile: Dockerfile
+    container_name: auth-service
+    environment:
+      SERVER_PORT: 8081
+      AUTH_DB_URL: jdbc:postgresql://auth-db:5432/auth_db
+      AUTH_DB_USERNAME: postgres
+      AUTH_DB_PASSWORD: postgres
+      AUTH_JPA_DDL_AUTO: update
+      AUTH_JPA_SHOW_SQL: "false"
+      AUTH_SEED_USERNAME: admin
+      AUTH_SEED_PASSWORD: admin123
+      JWT_SECRET: my-super-secret-key-my-super-secret-key
+    ports:
+      - "18081:8081"
+    depends_on:
+      auth-db:
+        condition: service_healthy
+
+  document-service:
+    build:
+      context: ./document-service
+      dockerfile: Dockerfile
+    container_name: document-service
+    environment:
+      SERVER_PORT: 8082
+      DOCUMENT_DB_URL: jdbc:postgresql://document-db:5432/document_db
+      DOCUMENT_DB_USERNAME: postgres
+      DOCUMENT_DB_PASSWORD: postgres
+      DOCUMENT_JPA_DDL_AUTO: update
+      DOCUMENT_JPA_SHOW_SQL: "false"
+      STORAGE_SERVICE_BASE_URL: http://storage-service:8085
+    ports:
+      - "18082:8082"
+    depends_on:
+      document-db:
+        condition: service_healthy
+      storage-service:
+        condition: service_started
+
+  notification-service:
+    build:
+      context: ./notification-service
+      dockerfile: Dockerfile
+    container_name: notification-service
+    environment:
+      SERVER_PORT: 8083
+    ports:
+      - "18083:8083"
+
+  search-service:
+    build:
+      context: ./search-service
+      dockerfile: Dockerfile
+    container_name: search-service
+    environment:
+      SERVER_PORT: 8084
+      SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
+    ports:
+      - "18084:8084"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
+  workflow-service:
+    build:
+      context: ./workflow-service
+      dockerfile: Dockerfile
+    container_name: workflow-service
+    environment:
+      SERVER_PORT: 8086
+    ports:
+      - "18086:8086"
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    container_name: api-gateway
+    environment:
+      SERVER_PORT: 8080
+      AUTH_SERVICE_URL: http://auth-service:8081
+      DOCUMENT_SERVICE_URL: http://document-service:8082
+    ports:
+      - "18080:8080"
+    depends_on:
+      auth-service:
+        condition: service_started
+      document-service:
+        condition: service_started
+
+  ui:
+    build:
+      context: ../UI/dms-ui
+      dockerfile: Dockerfile
+    container_name: dms-ui
+    ports:
+      - "14200:80"
+    depends_on:
+      api-gateway:
+        condition: service_started
+
+volumes:
+  auth_db_data:
+  document_db_data:
+  elastic_data:
+
+
