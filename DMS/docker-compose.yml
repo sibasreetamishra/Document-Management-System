@@ -77,8 +77,15 @@ services:
       AUTH_DB_PASSWORD: postgres
       AUTH_JPA_DDL_AUTO: update
       AUTH_JPA_SHOW_SQL: "false"
-      AUTH_SEED_USERNAME: admin
-      AUTH_SEED_PASSWORD: admin123
+      AUTH_SEED_ADMIN_USERNAME: admin
+      AUTH_SEED_ADMIN_PASSWORD: admin123
+      AUTH_SEED_ADMIN_ROLE: ADMIN
+      AUTH_SEED_EDITOR_USERNAME: editor
+      AUTH_SEED_EDITOR_PASSWORD: editor123
+      AUTH_SEED_EDITOR_ROLE: EDITOR
+      AUTH_SEED_VIEWER_USERNAME: viewer
+      AUTH_SEED_VIEWER_PASSWORD: viewer123
+      AUTH_SEED_VIEWER_ROLE: VIEWER
       JWT_SECRET: my-super-secret-key-my-super-secret-key
     ports:
       - "18081:8081"
@@ -99,6 +106,7 @@ services:
       DOCUMENT_JPA_DDL_AUTO: update
       DOCUMENT_JPA_SHOW_SQL: "false"
       STORAGE_SERVICE_BASE_URL: http://storage-service:8085
+      JWT_SECRET: my-super-secret-key-my-super-secret-key
     ports:
       - "18082:8082"
     depends_on:

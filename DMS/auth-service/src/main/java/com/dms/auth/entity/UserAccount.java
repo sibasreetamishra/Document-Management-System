@@ -21,12 +21,16 @@ public class UserAccount {
     @Column(nullable = false)
     private String passwordHash;
 
+    @Column(length = 32)
+    private String role;
+
     protected UserAccount() {
     }
 
-    public UserAccount(String username, String passwordHash) {
+    public UserAccount(String username, String passwordHash, String role) {
         this.username = username;
         this.passwordHash = passwordHash;
+        this.role = role;
     }
 
     public Long getId() {
@@ -39,5 +43,17 @@ public class UserAccount {
 
     public String getPasswordHash() {
         return passwordHash;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
     }
 }

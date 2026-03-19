@@ -1,10 +1,11 @@
 import { Component } from '@angular/core';
-import { NgFor } from '@angular/common';
+import { NgFor, NgIf } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
+import { clearSession, getStoredRole, hasAnyRole, UserRole } from './auth-session';
 
 @Component({
   standalone: true,
-  imports: [RouterLink, NgFor],
+  imports: [RouterLink, NgFor, NgIf],
   template: `
     <main class="dashboard-shell">
       <header class="topbar">
@@ -26,8 +27,9 @@ import { Router, RouterLink } from '@angular/router';
       <section class="workspace-grid">
         <article class="panel quick-actions">
           <h2>Quick actions</h2>
-          <a routerLink="/upload" class="primary-link">Upload new document</a>
+          <a *ngIf="canUpload" routerLink="/upload" class="primary-link">Upload new document</a>
           <a routerLink="/documents" class="ghost-link">View uploaded documents</a>
+          <a *ngIf="isAdmin" routerLink="/audit" class="ghost-link">View audit trail</a>
           <a href="#" class="ghost-link">Create approval request</a>
         </article>
 
@@ -237,6 +239,9 @@ import { Router, RouterLink } from '@angular/router';
 })
 export class DashboardComponent {
   username = localStorage.getItem('username') || 'User';
+  role: UserRole | null = getStoredRole();
+  canUpload = hasAnyRole(['ADMIN', 'EDITOR']);
+  isAdmin = hasAnyRole(['ADMIN']);
 
   stats = [
     { label: 'Total documents', value: '1,284', note: '+18 this week' },
@@ -255,8 +260,7 @@ export class DashboardComponent {
   constructor(private router: Router) {}
 
   logout() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('username');
+    clearSession();
     this.router.navigate(['/']);
   }
 }

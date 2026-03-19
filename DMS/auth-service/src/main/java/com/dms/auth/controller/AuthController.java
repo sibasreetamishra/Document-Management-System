@@ -38,6 +38,13 @@ public class AuthController {
                     .body(Map.of("error", "Invalid username or password"));
         }
 
-        return ResponseEntity.ok(Map.of("token", jwtService.generateToken(resolvedUsername)));
+        return authService.findByUsername(resolvedUsername)
+                .map(user -> ResponseEntity.ok(Map.of(
+                        "token", jwtService.generateToken(resolvedUsername, user.getRole()),
+                        "username", user.getUsername(),
+                        "role", user.getRole()
+                )))
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(Map.of("error", "User account not found")));
     }
 }

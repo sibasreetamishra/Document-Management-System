@@ -7,6 +7,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { finalize, timeout, firstValueFrom } from 'rxjs';
 import { fromArrayBuffer } from 'geotiff';
 import * as UTIF from 'utif';
+import { clearSession, hasAnyRole } from './auth-session';
 
 @Component({
   standalone: true,
@@ -16,6 +17,7 @@ import * as UTIF from 'utif';
       <header class="page-topbar">
         <div class="topbar-actions">
           <button type="button" class="nav-btn" (click)="goDashboard()">Dashboard</button>
+          <button type="button" class="nav-btn" *ngIf="isAdmin" (click)="goAudit()">Audit Trail</button>
           <button type="button" class="logout-btn" (click)="logout()">Logout</button>
         </div>
       </header>
@@ -318,6 +320,7 @@ import * as UTIF from 'utif';
 })
 export class UploadComponent implements OnDestroy {
   @ViewChild('fileInputRef') fileInputRef?: ElementRef<HTMLInputElement>;
+  isAdmin = hasAnyRole(['ADMIN']);
   file: File | null = null;
   documentName = '';
   customerNumber = '';
@@ -893,9 +896,12 @@ export class UploadComponent implements OnDestroy {
     void this.router.navigate(["/dashboard"]);
   }
 
+  goAudit() {
+    void this.router.navigate(['/audit']);
+  }
+
   logout() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('username');
+    clearSession();
     void this.router.navigate(['/']);
   }
 

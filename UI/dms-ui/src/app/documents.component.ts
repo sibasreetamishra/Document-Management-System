@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { clearSession, hasAnyRole } from './auth-session';
 
 interface DocumentListItem {
   documentId: number;
@@ -41,6 +42,7 @@ interface CustomerGroup {
         </div>
         <div class="top-actions">
           <button type="button" class="back-btn" (click)="goDashboard()">Dashboard</button>
+          <button type="button" class="back-btn" *ngIf="isAdmin" (click)="goAudit()">Audit Trail</button>
           <button type="button" class="logout-btn" (click)="logout()">Logout</button>
         </div>
       </header>
@@ -358,6 +360,7 @@ interface CustomerGroup {
   ]
 })
 export class DocumentsComponent implements OnInit, OnDestroy {
+  isAdmin = hasAnyRole(['ADMIN']);
   loading = false;
   errorMessage = '';
   allDocuments: DocumentListItem[] = [];
@@ -607,9 +610,12 @@ export class DocumentsComponent implements OnInit, OnDestroy {
     void this.router.navigate(['/dashboard']);
   }
 
+  goAudit() {
+    void this.router.navigate(['/audit']);
+  }
+
   logout() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('username');
+    clearSession();
     void this.router.navigate(['/']);
   }
 

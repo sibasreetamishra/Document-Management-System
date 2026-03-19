@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
+import { clearSession } from './auth-session';
 
 @Component({
   selector: 'app-root',
@@ -35,8 +36,7 @@ export class AppComponent {
       return;
     }
 
-    localStorage.removeItem('token');
-    localStorage.removeItem('username');
+    clearSession();
     void this.router.navigateByUrl('/');
   }
 }

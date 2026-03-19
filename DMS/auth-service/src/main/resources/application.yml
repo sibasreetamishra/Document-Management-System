@@ -15,5 +15,15 @@ spring:
 
 auth:
   seed:
-    username: ${AUTH_SEED_USERNAME:admin}
-    password: ${AUTH_SEED_PASSWORD:admin123}
+    admin:
+      username: ${AUTH_SEED_ADMIN_USERNAME:admin}
+      password: ${AUTH_SEED_ADMIN_PASSWORD:admin123}
+      role: ${AUTH_SEED_ADMIN_ROLE:ADMIN}
+    editor:
+      username: ${AUTH_SEED_EDITOR_USERNAME:editor}
+      password: ${AUTH_SEED_EDITOR_PASSWORD:editor123}
+      role: ${AUTH_SEED_EDITOR_ROLE:EDITOR}
+    viewer:
+      username: ${AUTH_SEED_VIEWER_USERNAME:viewer}
+      password: ${AUTH_SEED_VIEWER_PASSWORD:viewer123}
+      role: ${AUTH_SEED_VIEWER_ROLE:VIEWER}

@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { NgIf } from '@angular/common';
+import { clearSession } from './auth-session';
 
 @Component({
   standalone: true,
@@ -244,20 +245,22 @@ export class LoginComponent {
     this.errorMessage = '';
 
     this.http
-      .post<{ token?: string }>(
+      .post<{ token?: string; username?: string; role?: string }>(
         `/auth/login?username=${encodeURIComponent(cleanUsername)}`,
         { password: this.password }
       )
       .subscribe({
         next: (res) => {
-          if (!res?.token) {
+          if (!res?.token || !res?.role) {
             this.errorMessage = 'Login failed: invalid server response.';
             this.loading = false;
             return;
           }
 
+          clearSession();
           localStorage.setItem('token', res.token);
-          localStorage.setItem('username', cleanUsername);
+          localStorage.setItem('username', res.username || cleanUsername);
+          localStorage.setItem('role', res.role);
           this.router.navigate(['/dashboard']);
           this.loading = false;
         },
